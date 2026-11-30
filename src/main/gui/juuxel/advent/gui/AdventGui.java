@@ -39,6 +39,7 @@ public final class AdventGui {
 
     private static List<Year> getYears() {
         return List.of(
+            Advent2026Solutions.YEAR,
             Advent2025Solutions.YEAR,
             Advent2024Solutions.YEAR
         );

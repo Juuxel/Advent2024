@@ -1,0 +1,15 @@
+package juuxel.advent.gui;
+
+import juuxel.advent2026.Day1;
+
+import static juuxel.advent.gui.AdventGui.lines;
+import static juuxel.advent.gui.AdventGui.linesToList;
+
+public final class Advent2026Solutions {
+    public static final AdventGui.Solution[] SOLUTIONS = {
+        new AdventGui.Solution("Day 1, part 1", 1, lines(Day1::part1)),
+        new AdventGui.Solution("Day 1, part 2", 1, lines(Day1::part2)),
+    };
+
+    public static final AdventGui.Year YEAR = new AdventGui.Year(2026, SOLUTIONS);
+}
