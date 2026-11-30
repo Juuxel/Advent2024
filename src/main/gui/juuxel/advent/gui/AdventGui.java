@@ -13,15 +13,20 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 public final class AdventGui {
@@ -29,6 +34,8 @@ public final class AdventGui {
     private static final NumberFormat TIME_FORMAT = new DecimalFormat("#######.###");
     private static final int CURRENT_YEAR;
     private static final int CURRENT_DAY;
+    private static final String FSHARP_DIR_PROPERTY = "advent.fsharpDir";
+    private static final String DISABLE_FSHARP = "advent.disableFsharp";
 
     static {
         LocalDate today = LocalDate.now();
@@ -60,7 +67,18 @@ public final class AdventGui {
             List<JList<Solution>> solutionLists = new ArrayList<>();
 
             for (var year : years) {
-                JList<Solution> solutions = new JList<>(year.solutions.toArray(new Solution[0]));
+                List<Solution> solutionEntries = new ArrayList<>(year.solutions);
+
+                if (!Boolean.getBoolean(DISABLE_FSHARP)) {
+                    try {
+                        solutionEntries.addAll(year.findFsharpSolutions());
+                        solutionEntries.sort(Comparator.comparingInt(Solution::day));
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+
+                JList<Solution> solutions = new JList<>(solutionEntries.toArray(new Solution[0]));
                 solutionLists.add(solutions);
                 solutions.setSelectedIndex(0);
 
@@ -203,19 +221,47 @@ public final class AdventGui {
 
                 System.out.println(durationMessage);
                 System.out.println();
-                System.out.flush();
             } catch (Exception e) {
                 System.err.println(">>> '" + solution.name() + "' errored!");
                 e.printStackTrace();
                 System.err.println();
+            } finally {
+                System.out.flush();
                 System.err.flush();
             }
         };
     }
 
-    public record Year(int number, List<Solution> solutions) {
-        public Year(int number, Solution... solutions) {
-            this(number, List.of(solutions));
+    public record Year(int number, String fsharpPrefix, List<Solution> solutions) {
+        public Year(int number, String fsharpPrefix, Solution... solutions) {
+            this(number, fsharpPrefix, List.of(solutions));
+        }
+
+        public List<Solution> findFsharpSolutions() throws IOException {
+            Path fsharpDir = Path.of(System.getProperty(FSHARP_DIR_PROPERTY, "fsharp"));
+            Path yearDir = fsharpPrefix == null ? fsharpDir : fsharpDir.resolve(fsharpPrefix);
+
+            if (Files.exists(yearDir)) {
+                var dirPattern = Pattern.compile("^Day([0-9]+)$");
+                List<Solution> fsSolutions = new ArrayList<>();
+
+                try (var files = Files.list(yearDir)) {
+                    files.forEach(file -> {
+                        if (!Files.isDirectory(file)) return;
+
+                        var matcher = dirPattern.matcher(file.getFileName().toString());
+                        if (!matcher.matches()) return;
+
+                        int year = Integer.parseInt(matcher.group(1));
+                        var name = "Day %d (F#)".formatted(year);
+                        fsSolutions.add(Solution.ofFsharp(name, year, file));
+                    });
+                }
+
+                return fsSolutions;
+            }
+
+            return List.of();
         }
     }
 
@@ -223,6 +269,14 @@ public final class AdventGui {
         @Override
         public String toString() {
             return name;
+        }
+
+        static Solution ofFsharp(String name, int day, Path programDir) {
+            return new Solution(
+                name,
+                day,
+                ofExternal(() -> new ProcessBuilder("dotnet", "run").directory(programDir.toFile()))
+            );
         }
     }
 
@@ -256,6 +310,29 @@ public final class AdventGui {
 
     public static ThrowingMain linesToList(ThrowingMainWithLineList main) {
         return data -> main.run(data.lines().toList());
+    }
+
+    public static ThrowingMain ofExternal(Supplier<ProcessBuilder> processFactory) {
+        return _ -> {
+            var builder = processFactory.get();
+            var dir = builder.directory();
+            var proc = builder.start();
+
+            System.out.printf("Running external solution in %s%n", dir);
+            Thread.ofVirtual().start(() -> {
+                try {
+                    proc.getInputStream().transferTo(System.out);
+                } catch (IOException _) {
+                }
+            });
+            Thread.ofVirtual().start(() -> {
+                try {
+                    proc.getErrorStream().transferTo(System.err);
+                } catch (IOException _) {
+                }
+            });
+            proc.waitFor();
+        };
     }
 
     private static final class TextAreaWriter extends Writer {
