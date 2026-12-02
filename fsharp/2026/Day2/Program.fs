@@ -1,11 +1,4 @@
-﻿let modulus x y =
-    let rem = x % y
-    if rem >= 0 then
-        rem
-    else
-        rem + y
-
-let parse(line: string) =
+﻿let parse(line: string) =
     line.ToCharArray()
     |> Seq.ofArray
     |> Seq.map "roygbv".IndexOf
