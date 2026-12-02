@@ -17,37 +17,25 @@ let distanceToNext state nextState =
     else
         nextState - state
 
-let rec part1 instructions totalDistance state =
+let rec solve sorter instructions totalDistance state =
     match instructions with
     | [] -> totalDistance
-    | nextState :: tail ->
+    | _ ->
+        let nextState :: tail = sorter state instructions
         let totalDistance = totalDistance + distanceToNext state nextState
-        part1 tail totalDistance nextState
+        solve sorter tail totalDistance nextState
+
+let part1 instructions =
+    solve (fun _ x -> x) instructions 0 0
 
 let part2 instructions =
-    let rec inner (instructions: int array) totalDistance state =
-        let nextState =
-            seq { 0..-1..-5 }
-            |> Seq.map (fun x -> modulus (state + x) 6)
-            |> Seq.filter (fun x -> instructions[x] > 0)
-            |> Seq.tryHead
-        match nextState with
-        | Some nextState ->
-            let totalDistance = totalDistance + distanceToNext state nextState
-            instructions[nextState] <- instructions[nextState] - 1
-            inner instructions totalDistance nextState
-        | None -> totalDistance
-
-    let instructionArray = Array.replicate 6 0
-    for insn in instructions do
-        instructionArray[insn] <- instructionArray[insn] + 1
-
-    inner instructionArray 0 0
+    let sorter state = List.sortByDescending (distanceToNext state)
+    solve sorter instructions 0 0
 
 let instructions =
     System.IO.File.ReadAllText "day2.txt"
     |> _.Trim()
     |> parse
 
-printfn "Part 1: %d" (part1 instructions 0 0)
+printfn "Part 1: %d" (part1 instructions)
 printfn "Part 2: %d" (part2 instructions)
