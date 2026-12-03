@@ -8,8 +8,8 @@ import java.util.stream.Stream;
 
 public final class Day1 {
     public static void main(String[] args) throws Exception {
-        part1(Loader.lines(2025, 11));
-        part2(Loader.lines(2025, 11));
+        part1(Loader.lines(2026, 1));
+        part2(Loader.lines(2026, 1));
     }
 
     public static void part1(Stream<String> lines) {
