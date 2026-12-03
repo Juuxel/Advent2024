@@ -9,7 +9,7 @@ let h = Array2D.length2 grid
 let contains x y =
     0 <= x && x < w && 0 <= y && y < h
 
-let isTree x y =
+let isTree(x, y) =
     contains x y && grid[x, y] = '#'
 
 let xs = seq { 0..w - 2 }
@@ -18,37 +18,30 @@ let ys = seq { 0..h - 2 }
 let rotate (a, b) = -b, a
 let (.+) (x, y) (z, w) = x + z, y + w
 
-let part1 =
+let solve offsetsFromPoint =
     Seq.allPairs xs ys
-    |> Seq.filter ((<||) isTree)
+    |> Seq.filter isTree
     |> Seq.collect (fun (x, y) ->
-        let maxRadius = min (w - x) (h - y)
-        let radii = seq { 1..maxRadius - 1 }
-        radii |> Seq.allPairs (Seq.singleton(x, y)))
-    |> Seq.filter (fun ((x, y), r) ->
-        let xo = x + r
-        let yo = y + r
-        isTree xo y && isTree x yo && isTree xo yo)
+        offsetsFromPoint x y
+        |> Seq.allPairs (Seq.singleton(x, y)))
+    |> Seq.filter (fun (p, o) ->
+        let r = rotate o
+        isTree (p .+ o) && isTree (p .+ r) && isTree (p .+ o .+ r))
     |> Seq.length
+
+let part1 =
+    let offsets x y =
+        seq { 1..min (w - x) (h - y) - 1 }
+        |> Seq.map (fun x -> x, 0)
+    solve offsets
 
 printfn "Part 1: %d" part1
 
 let part2 =
-    Seq.allPairs xs ys
-    |> Seq.filter ((<||) isTree)
-    |> Seq.collect (fun (x, y) ->
-        let maxOffsetX = min (w - x) (h - y)
-        let maxOffsetY = h - y
-        let offsetsX = seq { 1..maxOffsetX - 1 }
-        let offsetsY = seq { 0..maxOffsetY - 1 }
+    let offsets x y =
+        let offsetsX = seq { 1..min (w - x) (h - y) - 1 }
+        let offsetsY = seq { 0..h - y - 1 }
         Seq.allPairs offsetsX offsetsY
-        |> Seq.allPairs (Seq.singleton(x, y)))
-    |> Seq.filter (fun (topLeft, offset) ->
-        let rotOffset = rotate offset
-        let topRight = topLeft .+ offset
-        let bottomLeft = topLeft .+ rotOffset
-        let bottomRight = topLeft .+ offset .+ rotOffset
-        topRight ||> isTree && bottomLeft ||> isTree && bottomRight ||> isTree)
-    |> Seq.length
+    solve offsets
 
 printfn "Part 2: %d" part2
