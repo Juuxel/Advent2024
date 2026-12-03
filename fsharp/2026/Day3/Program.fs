@@ -1,6 +1,5 @@
 ﻿let grid =
     System.IO.File.ReadLines "day3.txt"
-    |> Seq.map _.ToCharArray()
     |> array2D
 
 let w = Array2D.length1 grid
