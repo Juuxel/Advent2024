@@ -1,0 +1,4 @@
+# Ignore everything in the year/day dirs
+/*/*/*
+# Don't ignore TeX files
+!/*/*/*.tex

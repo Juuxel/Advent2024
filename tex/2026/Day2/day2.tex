@@ -1,0 +1,91 @@
+\documentclass[a4paper]{article}
+
+\begin{document}
+\ExplSyntaxOn
+
+\str_new:N \l_input_str
+\file_get:nnN{day2.txt}{}\l_input_str
+\str_replace_all:Nnn \l_input_str{r}{0}
+\str_replace_all:Nnn \l_input_str{o}{1}
+\str_replace_all:Nnn \l_input_str{y}{2}
+\str_replace_all:Nnn \l_input_str{g}{3}
+\str_replace_all:Nnn \l_input_str{b}{4}
+\str_replace_all:Nnn \l_input_str{v}{5}
+
+\int_new:N \l_input_length_int
+\int_set:Nn \l_input_length_int {\str_count:N \l_input_str}
+
+\cs_set:Npn \distance_to_next:nn #1#2 {
+    \int_compare:nNnTF {#2} > {#1} {
+        \int_eval:n { #2 - #1 }
+    }{
+        \int_eval:n { #2 - #1 + 6 }
+    }
+}
+
+
+% Part 1
+\int_new:N \l_state_int
+\int_new:N \l_part_i_int
+\int_new:N \l_next_state_int
+
+\cs_set:Npn \part_one_step:n #1 {
+    \int_set:Nn \l_next_state_int {\str_item:Nn \l_input_str {#1}}
+    \int_add:Nn \l_part_i_int {\distance_to_next:nn {\l_state_int} {\l_next_state_int}}
+    \int_set:Nn \l_state_int {\l_next_state_int}
+}
+
+\int_step_function:nN {\l_input_length_int} \part_one_step:n
+
+% Part 2
+\int_zero:N \l_state_int
+
+\int_new:N \l_part_ii_int
+\intarray_new:Nn \g_counts_intarray 6
+\cs_set:Npn \zero_to_six:n #1 {\int_compare:nNnTF {#1} = {0} {6} {#1}}
+\cs_set:Npn \six_to_zero:n #1 {\int_compare:nNnTF {#1} = {6} {0} {#1}}
+\int_new:N \l_remaining_int
+\int_set:Nn \l_remaining_int {\l_input_length_int}
+\int_new:N \l_remaining_insns_int
+\bool_new:N \l_done_bool
+
+\cs_set:Npn \part_two_init_array:n #1 {
+    \int_set:Nn \l_next_state_int {\zero_to_six:n {\str_item:Nn \l_input_str {#1}}}
+    \intarray_gset:Nnn \g_counts_intarray {\l_next_state_int} {
+        1 + \intarray_item:Nn \g_counts_intarray {\l_next_state_int}
+    }
+}
+
+\int_step_function:nN {\l_input_length_int} \part_two_init_array:n
+
+\cs_set:Npn \part_two_step:n #1 {
+    \bool_if:NTF \l_done_bool {} {
+        \int_set:Nn \l_remaining_insns_int {
+            \intarray_item:Nn \g_counts_intarray {#1}
+        }
+        \int_compare:nNnTF {\l_remaining_insns_int} > 0 {
+            \intarray_gset:Nnn \g_counts_intarray
+                {#1}
+                {\l_remaining_insns_int - 1}
+            \int_add:Nn
+                \l_part_ii_int
+                {\distance_to_next:nn {\l_state_int} {\six_to_zero:n {#1}}}
+            \bool_set_true:N \l_done_bool
+            \int_set:Nn \l_state_int {\six_to_zero:n {#1}}
+        } {}
+    }
+}
+
+\int_while_do:nNnn {\l_remaining_int} > {0} {
+    \bool_set_false:N \l_done_bool
+    \int_step_function:nnnN {6} {-1} {1} \part_two_step:n
+    \int_decr:N \l_remaining_int
+}
+
+\newcommand{\PartOne}{\int_use:N \l_part_i_int}
+\newcommand{\PartTwo}{\int_use:N \l_part_ii_int}
+\ExplSyntaxOff
+
+Part 1 is \PartOne, part 2 is \PartTwo.
+
+\end{document}
