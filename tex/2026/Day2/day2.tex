@@ -1,8 +1,6 @@
 \documentclass[a4paper]{article}
 
-\begin{document}
 \ExplSyntaxOn
-
 \str_new:N \l_input_str
 \file_get:nnN{day2.txt}{}\l_input_str
 \str_replace_all:Nnn \l_input_str{r}{0}
@@ -22,7 +20,6 @@
         \int_eval:n { #2 - #1 + 6 }
     }
 }
-
 
 % Part 1
 \int_new:N \l_state_int
@@ -44,8 +41,6 @@
 \intarray_new:Nn \g_counts_intarray 6
 \cs_set:Npn \zero_to_six:n #1 {\int_compare:nNnTF {#1} = {0} {6} {#1}}
 \cs_set:Npn \six_to_zero:n #1 {\int_compare:nNnTF {#1} = {6} {0} {#1}}
-\int_new:N \l_remaining_int
-\int_set:Nn \l_remaining_int {\l_input_length_int}
 \int_new:N \l_remaining_insns_int
 \bool_new:N \l_done_bool
 
@@ -58,7 +53,7 @@
 
 \int_step_function:nN {\l_input_length_int} \part_two_init_array:n
 
-\cs_set:Npn \part_two_step:n #1 {
+\cs_set:Npn \part_two_try_state:n #1 {
     \bool_if:NTF \l_done_bool {} {
         \int_set:Nn \l_remaining_insns_int {
             \intarray_item:Nn \g_counts_intarray {#1}
@@ -76,15 +71,18 @@
     }
 }
 
-\int_while_do:nNnn {\l_remaining_int} > {0} {
+\cs_set:Npn \part_two_step:n #1 {
     \bool_set_false:N \l_done_bool
-    \int_step_function:nnnN {6} {-1} {1} \part_two_step:n
-    \int_decr:N \l_remaining_int
+    \int_step_function:nnnN {6} {-1} {1} \part_two_try_state:n
 }
+
+\int_step_function:nN {\l_input_length_int} \part_two_step:n
 
 \newcommand{\PartOne}{\int_use:N \l_part_i_int}
 \newcommand{\PartTwo}{\int_use:N \l_part_ii_int}
 \ExplSyntaxOff
+
+\begin{document}
 
 Part 1 is \PartOne, part 2 is \PartTwo.
 
