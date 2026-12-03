@@ -44,8 +44,8 @@ func main() {
 func part1(grid [][]bool, width int, height int) int {
 	count := 0
 
-	for x := 0; x < width-1; x++ {
-		for y := 0; y < height-1; y++ {
+	for x := range width - 1 {
+		for y := range height - 1 {
 			if !grid[y][x] {
 				continue
 			}
@@ -65,8 +65,8 @@ func part1(grid [][]bool, width int, height int) int {
 func part2(grid [][]bool, width int, height int) int {
 	count := 0
 
-	for x := 0; x < width-1; x++ {
-		for y := 0; y < height-1; y++ {
+	for x := range width - 1 {
+		for y := range height - 1 {
 			if !grid[y][x] {
 				continue
 			}
