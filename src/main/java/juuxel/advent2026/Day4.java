@@ -36,10 +36,9 @@ public final class Day4 {
                     char c = barcode.charAt(k * segmentLength + j);
                     if (c != '?') {
                         usedInsns.add(c);
+                        if (usedInsns.size() > 1) continue outer;
                     }
                 }
-
-                if (usedInsns.size() > 1) continue outer;
             }
 
             return segmentLength;
