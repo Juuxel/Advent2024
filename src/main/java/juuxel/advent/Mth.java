@@ -48,4 +48,12 @@ public final class Mth {
         if (result < 0) return result + b;
         return result;
     }
+
+    public static int numberOfDigits(Number num) {
+        return 1 + (int) Math.log10(num.doubleValue());
+    }
+
+    public static int numberOfDigits(int x) {
+        return 1 + (int) Math.log10(x);
+    }
 }
