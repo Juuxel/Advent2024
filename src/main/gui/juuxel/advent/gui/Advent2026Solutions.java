@@ -13,6 +13,9 @@ public final class Advent2026Solutions {
         new AdventGui.Solution("Day 3, part 2", 3, lines(Day3::part2)),
         new AdventGui.Solution("Day 4, part 1", 4, lines(Day4::part1)),
         new AdventGui.Solution("Day 4, part 2", 4, lines(Day4::part2)),
+        new AdventGui.Solution("Day 5, part 1", 5, linesToList(Day5::part1)),
+        new AdventGui.Solution("Day 5, part 2", 5, linesToList(Day5::part2)),
+        new AdventGui.Solution("Day 6", 6, lines(Day6::part12)),
     };
 
     public static final AdventGui.Year YEAR = new AdventGui.Year(2026, "2026", SOLUTIONS);
