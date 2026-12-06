@@ -197,27 +197,27 @@ public final class Day6 {
         var pos2 = positionById.get(2);
         var pos3 = positionById.get(3);
         var pos2026 = positionById.get(2026);
-        double x1 = pos1.x;
-        double x2 = pos2.x;
-        double x3 = pos3.x;
-        double x2026 = pos2026.x;
-        double y1 = pos1.y;
-        double y2 = pos2.y;
-        double y3 = pos3.y;
-        double y2026 = pos2026.y;
+        int x1 = pos1.x;
+        int x2 = pos2.x;
+        int x3 = pos3.x;
+        int x2026 = pos2026.x;
+        int y1 = pos1.y;
+        int y2 = pos2.y;
+        int y3 = pos3.y;
+        int y2026 = pos2026.y;
 
         // Yes I solved these equations by hand :^)
-        double m12 = (9 * (x2 - x1) + 18 * (x3 - x1)) / ((y3 - y1) * (x2 - x1) - (y2 - y1) * (x3 - x1));
-        double m11 = (-18.0 - m12 * (y2 - y1)) / (x2 - x1);
-        double o1 = 47.0 - m11 * x1 - m12 * y1;
-        double m22 = (5 * (x2 - x1) - 29 * (x3 - x1)) / ((y3 - y1) * (x2 - x1) - (y2 - y1) * (x3 - x1));
-        double m21 = (29.0 - m22 * (y2 - y1)) / (x2 - x1);
-        double o2 = 30.0 - m21 * x1 - m22 * y1;
+        int m12 = (9 * (x2 - x1) + 18 * (x3 - x1)) / ((y3 - y1) * (x2 - x1) - (y2 - y1) * (x3 - x1));
+        int m11 = (-18 - m12 * (y2 - y1)) / (x2 - x1);
+        int o1 = 47 - m11 * x1 - m12 * y1;
+        int m22 = (5 * (x2 - x1) - 29 * (x3 - x1)) / ((y3 - y1) * (x2 - x1) - (y2 - y1) * (x3 - x1));
+        int m21 = (29 - m22 * (y2 - y1)) / (x2 - x1);
+        int o2 = 30 - m21 * x1 - m22 * y1;
 
-        double outX = m11 * x2026 + m12 * y2026 + o1;
-        double outY = m21 * x2026 + m22 * y2026 + o2;
+        int outX = m11 * x2026 + m12 * y2026 + o1;
+        int outY = m21 * x2026 + m22 * y2026 + o2;
 
-        System.out.printf("%d,%d%n", (int) outX, (int) outY);
+        System.out.printf("%d,%d%n", outX, outY);
     }
 
     private static Stream<Connection> parse(String line) {
