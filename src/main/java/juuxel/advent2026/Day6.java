@@ -14,36 +14,45 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class Day6 {
+    private final Map<Integer, Integer> layersById = new HashMap<>();
+    private final List<List<Integer>> layersByIndex = new ArrayList<>();
+    private final Map<Integer, List<Integer>> connections = new HashMap<>();
+    private final Set<Integer> lightsWithoutPosition;
+    private final Map<Integer, Vec2i> positionById = new HashMap<>();
+    private final int sideLength;
+    private final int layerCount;
+
+    private Day6(Stream<String> lines) {
+        var rawConnections = lines.flatMap(Day6::parse).toList();
+
+        for (var connection : rawConnections) {
+            connections.computeIfAbsent(connection.x, _ -> new ArrayList<>())
+                .add(connection.y);
+            connections.computeIfAbsent(connection.y, _ -> new ArrayList<>())
+                .add(connection.x);
+        }
+
+        lightsWithoutPosition = rawConnections.stream()
+            .mapMulti((Vec2i c, Consumer<Integer> sink) -> {
+                sink.accept(c.x);
+                sink.accept(c.y);
+            })
+            .collect(Collectors.toCollection(HashSet::new));
+
+        sideLength = (int) Math.sqrt(lightsWithoutPosition.size());
+        layerCount = sideLength / 2 + 1;
+    }
+
     static void main() throws Exception {
         part12(Loader.lines(2026, 6));
     }
 
     public static void part12(Stream<String> lines) {
-        Map<Integer, Integer> layersById = new HashMap<>();
-        List<List<Integer>> layersByIndex = new ArrayList<>();
-        Map<Integer, List<Integer>> connections = new HashMap<>();
+        new Day6(lines).solve();
+    }
 
-        var rawConnections = lines.flatMap(Day6::parse).toList();
-
-        for (var connection : rawConnections) {
-            connections.computeIfAbsent(connection.a, _ -> new ArrayList<>())
-                .add(connection.b);
-            connections.computeIfAbsent(connection.b, _ -> new ArrayList<>())
-                .add(connection.a);
-        }
-
-        Set<Integer> remainingKeys = rawConnections.stream()
-            .mapMulti((Connection x, Consumer<Integer> sink) -> {
-                sink.accept(x.a);
-                sink.accept(x.b);
-            })
-            .collect(Collectors.toCollection(HashSet::new));
-
-        int sideLength = (int) Math.sqrt(remainingKeys.size());
-        int layerCount = sideLength / 2 + 1;
-
-        // PART 1
-
+    // Assign every light a "layer": the outermost square is 0, the one inside it is 1, the one inside that one is 2...
+    private void computeLayers() {
         for (int layer = 0; layer < layerCount; layer++) {
             List<Integer> layerContent = new ArrayList<>();
             layersByIndex.add(layerContent);
@@ -69,20 +78,11 @@ public final class Day6 {
                 }
             }
         }
+    }
 
-        System.out.println(layersByIndex.getLast().getFirst());
-
-        // PART 2
-
-        // Strategy:
-        // 1. assign *some* coordinates to each point
-        // 2. remap the coordinate system so that the coords match
-        // 3. apply that mapping to the coords of 2026
-
-        record Vec2i(int x, int y) {
-        }
-
-        Map<Integer, Vec2i> positionById = new HashMap<>();
+    // Assign a coordinate system to the lights where one of the coordinates is arbitrarily picked
+    // to be (0, 0) and its neighbours are (1, 0) and (0, 1).
+    private void assignCoordinates() {
         int[][] world = new int[sideLength][sideLength];
 
         // Build layer 0 first
@@ -93,7 +93,7 @@ public final class Day6 {
 
         world[0][0] = firstCorner;
         positionById.put(firstCorner, new Vec2i(0, 0));
-        remainingKeys.remove(firstCorner);
+        lightsWithoutPosition.remove(firstCorner);
         // Left edge
         var firstCornerConnections = connections.get(firstCorner);
         int current = firstCornerConnections.getFirst();
@@ -102,13 +102,13 @@ public final class Day6 {
         while ((currentConnections = connections.get(current)).size() <= 3) {
             positionById.put(current, new Vec2i(0, y));
             world[0][y++] = current;
-            remainingKeys.remove(current);
+            lightsWithoutPosition.remove(current);
 
             if (currentConnections.size() == 2) break;
 
             // Find next
             for (int connectsTo : currentConnections) {
-                if (layersById.get(connectsTo) == 0 && remainingKeys.contains(connectsTo)) {
+                if (layersById.get(connectsTo) == 0 && lightsWithoutPosition.contains(connectsTo)) {
                     current = connectsTo;
                     break;
                 }
@@ -121,13 +121,13 @@ public final class Day6 {
         while ((currentConnections = connections.get(current)).size() <= 3) {
             positionById.put(current, new Vec2i(x, 0));
             world[x++][0] = current;
-            remainingKeys.remove(current);
+            lightsWithoutPosition.remove(current);
 
             if (currentConnections.size() == 2) break;
 
             // Find next
             for (int connectsTo : currentConnections) {
-                if (layersById.get(connectsTo) == 0 && remainingKeys.contains(connectsTo)) {
+                if (layersById.get(connectsTo) == 0 && lightsWithoutPosition.contains(connectsTo)) {
                     current = connectsTo;
                     break;
                 }
@@ -135,15 +135,15 @@ public final class Day6 {
         }
 
         // The rest
-        while (!remainingKeys.isEmpty()) {
-            current = remainingKeys.stream()
+        while (!lightsWithoutPosition.isEmpty()) {
+            current = lightsWithoutPosition.stream()
                 .filter(key -> connections.get(key)
                     .stream()
-                    .filter(c -> !remainingKeys.contains(c))
+                    .filter(c -> !lightsWithoutPosition.contains(c))
                     .count() >= 2)
                 .findAny()
                 .orElseThrow();
-            remainingKeys.remove(current);
+            lightsWithoutPosition.remove(current);
 
             currentConnections = connections.get(current);
             var connectionsWithPos = currentConnections
@@ -177,7 +177,15 @@ public final class Day6 {
             world[x][y] = current;
             positionById.put(current, new Vec2i(x, y));
         }
+    }
 
+    private void solve() {
+        // Part 1
+        computeLayers();
+        System.out.println(layersByIndex.getLast().getFirst());
+
+        // Part 2
+        assignCoordinates();
         var pos1 = positionById.get(1);
         var pos2 = positionById.get(2);
         var pos3 = positionById.get(3);
@@ -205,16 +213,16 @@ public final class Day6 {
         System.out.printf("%d,%d%n", outX, outY);
     }
 
-    private static Stream<Connection> parse(String line) {
+    private static Stream<Vec2i> parse(String line) {
         String[] fromTo = line.split("-", 2);
         int a = Integer.parseInt(fromTo[0]);
         String[] to = fromTo[1].split(",");
 
         return Arrays.stream(to)
             .mapToInt(Integer::parseInt)
-            .mapToObj(b -> new Connection(a, b));
+            .mapToObj(b -> new Vec2i(a, b));
     }
 
-    private record Connection(int a, int b) {
+    private record Vec2i(int x, int y) {
     }
 }
