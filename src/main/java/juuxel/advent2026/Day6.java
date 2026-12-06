@@ -164,31 +164,16 @@ public final class Day6 {
             } else {
                 int dy = posB.y - posA.y;
 
-                if (dy == 1) {
-                    // .B  or  B.
-                    // A.      .A
-                    if (world[posA.x][posA.y + 1] > 0) {
-                        x = posB.x;
-                        y = posA.y;
-                    } else {
-                        x = posA.x;
-                        y = posB.y;
-                    }
-                } else { // dy == -1
-                    // A.  or  .A
-                    // .B      B.
-                    if (world[posA.x][posA.y - 1] > 0) {
-                        x = posB.x;
-                        y = posA.y;
-                    } else {
-                        x = posA.x;
-                        y = posB.y;
-                    }
+                if (world[posA.x][posA.y + dy] > 0) {
+                    x = posB.x;
+                    y = posA.y;
+                } else {
+                    x = posA.x;
+                    y = posB.y;
                 }
             }
 
-            if (world[x][y] > 0)
-                throw new IllegalStateException();
+            if (world[x][y] > 0) throw new IllegalStateException();
             world[x][y] = current;
             positionById.put(current, new Vec2i(x, y));
         }
