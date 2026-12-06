@@ -1,5 +1,6 @@
 package juuxel.advent2026;
 
+import juuxel.advent.BooleanGrid;
 import juuxel.advent.Loader;
 
 import java.util.ArrayList;
@@ -138,7 +139,7 @@ public final class Day6 {
     // Assign a coordinate system to the lights where one of the coordinates is arbitrarily picked
     // to be (0, 0) and its neighbours are (1, 0) and (0, 1).
     private void assignCoordinates() {
-        int[][] world = new int[sideLength][sideLength];
+        var occupied = new BooleanGrid(sideLength, sideLength);
 
         // Build layer 0 first
         var layerZero = layersByIndex.getFirst();
@@ -146,7 +147,7 @@ public final class Day6 {
             .filter(x -> connections.get(x).size() == 2)
             .findFirst().orElseThrow();
 
-        world[0][0] = firstCorner;
+        occupied.mark(0, 0);
         positionsById.put(firstCorner, new Vec2i(0, 0));
         lightsWithoutPosition.remove(firstCorner);
 
@@ -157,7 +158,7 @@ public final class Day6 {
         int y = 1;
         while ((currentConnections = connections.get(current)).size() <= 3) {
             positionsById.put(current, new Vec2i(0, y));
-            world[0][y++] = current;
+            occupied.mark(0, y++);
             lightsWithoutPosition.remove(current);
 
             if (currentConnections.size() == 2) break;
@@ -176,7 +177,7 @@ public final class Day6 {
         int x = 1;
         while ((currentConnections = connections.get(current)).size() <= 3) {
             positionsById.put(current, new Vec2i(x, 0));
-            world[x++][0] = current;
+            occupied.mark(x++, 0);
             lightsWithoutPosition.remove(current);
 
             if (currentConnections.size() == 2) break;
@@ -220,7 +221,7 @@ public final class Day6 {
             } else {
                 int dy = posB.y - posA.y;
 
-                if (world[posA.x][posA.y + dy] > 0) {
+                if (occupied.get(posA.x, posA.y + dy)) {
                     x = posB.x;
                     y = posA.y;
                 } else {
@@ -229,8 +230,8 @@ public final class Day6 {
                 }
             }
 
-            if (world[x][y] > 0) throw new IllegalStateException();
-            world[x][y] = current;
+            if (occupied.get(x, y)) throw new IllegalStateException();
+            occupied.mark(x, y);
             positionsById.put(current, new Vec2i(x, y));
         }
     }
