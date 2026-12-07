@@ -96,4 +96,6 @@ shovel_index <- match("SHOVEL", all_locations)
 x_index <- match("X", all_locations)
 
 cat(solved_x[shovel_index], solved_y[shovel_index], sep=",")
+cat("\n")
 cat(solved_x[x_index], solved_y[x_index], sep=",")
+cat("\n")
