@@ -1,22 +1,13 @@
 regex_at <- "^([A-Z]+) is at ([0-9]+),([0-9]+)$"
 regex_from <- "^([A-Z]+) is ([+-][0-9]+),([+-][0-9]+) from ([A-Z]+)$"
 regex_between <- "^([A-Z]+) is between ([A-Z]+) and ([A-Z]+)$"
-
 input_lines <- readLines("day7.txt")
 
 create_instruction_frame <- function(regex, columns) {
-  matching <- grepl(regex, input_lines)
-  return(
-    data.frame(
-      matrix(
-        unlist(
-          sapply(input_lines[matching], \(line) regmatches(line, regexec(regex, line)))
-        ),
-        ncol=columns,
-        byrow=T
-      )
-    )
-  )
+  lines <- input_lines[grepl(regex, input_lines)]
+  matches <- regmatches(lines, regexec(regex, lines))
+  as_matrix <- matrix(unlist(matches), ncol=columns, byrow=T)
+  return(data.frame(as_matrix))
 }
 
 at_instructions <- create_instruction_frame(regex_at, 4)
