@@ -38,56 +38,46 @@ all_locations <- unique(c(
 ))
 location_count <- length(all_locations)
 
-blank_row <- rep(0, times=location_count + 1)
-at_rows_x <- rep(list(blank_row), times=nrow(at_instructions))
-at_rows_y <- rep(list(blank_row), times=nrow(at_instructions))
-from_rows_x <- rep(list(blank_row), times=nrow(from_instructions))
-from_rows_y <- rep(list(blank_row), times=nrow(from_instructions))
-between_rows_x <- rep(list(blank_row), times=nrow(between_instructions))
-between_rows_y <- rep(list(blank_row), times=nrow(between_instructions))
+at_matrix_x <- matrix(0, nrow=nrow(at_instructions), ncol=location_count + 1)
+at_matrix_y <- matrix(0, nrow=nrow(at_instructions), ncol=location_count + 1)
+from_matrix_x <- matrix(0, nrow=nrow(from_instructions), ncol=location_count + 1)
+from_matrix_y <- matrix(0, nrow=nrow(from_instructions), ncol=location_count + 1)
+between_matrix_x <- matrix(0, nrow=nrow(between_instructions), ncol=location_count + 1)
+between_matrix_y <- matrix(0, nrow=nrow(between_instructions), ncol=location_count + 1)
 
 for (i in 1:nrow(at_instructions)) {
   loc_index <- match(at_instructions$location[i], all_locations)
-  at_rows_x[[i]][loc_index] <- 1
-  at_rows_x[[i]][location_count + 1] <- as.numeric(at_instructions$x[i])
-  at_rows_y[[i]][loc_index] <- 1
-  at_rows_y[[i]][location_count + 1] <- as.numeric(at_instructions$y[i])
+  at_matrix_x[i, loc_index] <- 1
+  at_matrix_x[i, location_count + 1] <- as.numeric(at_instructions$x[i])
+  at_matrix_y[i, loc_index] <- 1
+  at_matrix_y[i, location_count + 1] <- as.numeric(at_instructions$y[i])
 }
 
 for (i in 1:nrow(from_instructions)) {
   from_index <- match(from_instructions$from[i], all_locations)
   to_index <- match(from_instructions$to[i], all_locations)
-  from_rows_x[[i]][from_index] <- -1
-  from_rows_x[[i]][to_index] <- 1
-  from_rows_x[[i]][location_count + 1] <- as.numeric(from_instructions$offset_x[i])
-  from_rows_y[[i]][from_index] <- -1
-  from_rows_y[[i]][to_index] <- 1
-  from_rows_y[[i]][location_count + 1] <- as.numeric(from_instructions$offset_y[i])
+  from_matrix_x[i, from_index] <- -1
+  from_matrix_x[i, to_index] <- 1
+  from_matrix_x[i, location_count + 1] <- as.numeric(from_instructions$offset_x[i])
+  from_matrix_y[i, from_index] <- -1
+  from_matrix_y[i, to_index] <- 1
+  from_matrix_y[i, location_count + 1] <- as.numeric(from_instructions$offset_y[i])
 }
 
 for (i in 1:nrow(between_instructions)) {
   m_index <- match(between_instructions$midpoint[i], all_locations)
   a_index <- match(between_instructions$a[i], all_locations)
   b_index <- match(between_instructions$b[i], all_locations)
-  between_rows_x[[i]][a_index] <- 1
-  between_rows_x[[i]][b_index] <- 1
-  between_rows_x[[i]][m_index] <- -2
-  between_rows_y[[i]][a_index] <- 1
-  between_rows_y[[i]][b_index] <- 1
-  between_rows_y[[i]][m_index] <- -2
+  between_matrix_x[i, a_index] <- 1
+  between_matrix_x[i, b_index] <- 1
+  between_matrix_x[i, m_index] <- -2
+  between_matrix_y[i, a_index] <- 1
+  between_matrix_y[i, b_index] <- 1
+  between_matrix_y[i, m_index] <- -2
 }
 
-system_x <- matrix(
-  c(unlist(at_rows_x), unlist(from_rows_x), unlist(between_rows_x)),
-  ncol = location_count + 1,
-  byrow = T
-)
-
-system_y <- matrix(
-  c(unlist(at_rows_y), unlist(from_rows_y), unlist(between_rows_y)),
-  ncol = location_count + 1,
-  byrow = T
-)
+system_x <- rbind(at_matrix_x, from_matrix_x, between_matrix_x)
+system_y <- rbind(at_matrix_y, from_matrix_y, between_matrix_y)
 
 solved_x <- qr.solve(system_x[,1:location_count], system_x[,location_count + 1])
 solved_y <- qr.solve(system_y[,1:location_count], system_y[,location_count + 1])
