@@ -4,41 +4,28 @@ regex_between <- "^([A-Z]+) is between ([A-Z]+) and ([A-Z]+)$"
 
 input_lines <- readLines("day7.txt")
 
-at_matching <- grepl(regex_at, input_lines)
-from_matching <- grepl(regex_from, input_lines)
-between_matching <- grepl(regex_between, input_lines)
-
-at_instructions <- data.frame(
-  matrix(
-    unlist(
-      sapply(input_lines[at_matching], \(line) regmatches(line, regexec(regex_at, line)))
-    ),
-    ncol=4,
-    byrow=T
+create_instruction_frame <- function(regex, columns) {
+  matching <- grepl(regex, input_lines)
+  return(
+    data.frame(
+      matrix(
+        unlist(
+          sapply(input_lines[matching], \(line) regmatches(line, regexec(regex, line)))
+        ),
+        ncol=columns,
+        byrow=T
+      )
+    )
   )
-)
+}
+
+at_instructions <- create_instruction_frame(regex_at, 4)
 colnames(at_instructions) <- c("input_string", "location", "x", "y")
 
-from_instructions <- data.frame(
-  matrix(
-    unlist(
-      sapply(input_lines[from_matching], \(line) regmatches(line, regexec(regex_from, line)))
-    ),
-    ncol=5,
-    byrow=T
-  )
-)
+from_instructions <- create_instruction_frame(regex_from, 5)
 colnames(from_instructions) <- c("input_string", "to", "offset_x", "offset_y", "from")
 
-between_instructions <- data.frame(
-  matrix(
-    unlist(
-      sapply(input_lines[between_matching], \(line) regmatches(line, regexec(regex_between, line)))
-    ),
-    ncol=4,
-    byrow=T
-  )
-)
+between_instructions <- create_instruction_frame(regex_between, 4)
 colnames(between_instructions) <- c("input_string", "midpoint", "a", "b")
 
 all_locations <- unique(c(
