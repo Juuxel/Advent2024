@@ -12,20 +12,15 @@ public final class Day8 {
 
     public static void part1(List<String> lines) {
         var input = parse(lines);
-
-        var seed = new StringBuilder(input.seed);
-        for (int n = 0; seed.length() < input.start + input.length - 1; n++) {
-            for (int i = n; i >= 0; i--) {
-                seed.append(seed.charAt(n + i));
-            }
-        }
-
-        IO.println(seed.substring(input.start - 1, input.start + input.length - 1));
+        IO.println(solve(input, 0));
     }
 
     public static void part2(List<String> lines) {
-        long offset = 100_000_000_000_000L;
         var input = parse(lines);
+        IO.println(solve(input, 100_000_000_000_000L));
+    }
+
+    private static String solve(Input input, long offset) {
         var sb = new StringBuilder(input.length);
         long seedLength = input.seed.length();
 
@@ -37,7 +32,7 @@ public final class Day8 {
             sb.append(input.seed.charAt(j));
         }
 
-        IO.println(sb);
+        return sb.toString();
     }
 
     private static long stepOf(long index, long seedLength) {
