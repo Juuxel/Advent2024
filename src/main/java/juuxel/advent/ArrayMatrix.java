@@ -60,6 +60,32 @@ public final class ArrayMatrix implements Grid<Double>, Matrix {
         return out;
     }
 
+    public static ArrayMatrix ofData(int rows, int cols, boolean byRow, double... data) {
+        if (data.length != rows * cols) throw new IllegalArgumentException("Mismatched dimensions");
+
+        var out = new ArrayMatrix(cols, rows);
+
+        for (int i = 0; i < data.length; i++) {
+            int row, col;
+
+            if (byRow) {
+                col = i % cols;
+                row = i / cols;
+            } else {
+                row = i % rows;
+                col = i / rows;
+            }
+
+            out.mset(row, col, data[i]);
+        }
+
+        return out;
+    }
+
+    public static ArrayMatrix ofData(int rows, int cols, boolean byRow, List<Double> data) {
+        return ofData(rows, cols, byRow, data.stream().mapToDouble(Double::doubleValue).toArray());
+    }
+
     @Override
     public int width() {
         return width;
