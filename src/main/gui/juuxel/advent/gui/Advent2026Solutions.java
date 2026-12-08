@@ -9,6 +9,8 @@ public final class Advent2026Solutions {
     public static final AdventGui.Solution[] SOLUTIONS = {
         new AdventGui.Solution("Day 1, part 1", 1, lines(Day1::part1)),
         new AdventGui.Solution("Day 1, part 2", 1, lines(Day1::part2)),
+        new AdventGui.Solution("Day 2, part 1", 2, lines(Day2::part1)),
+        new AdventGui.Solution("Day 2, part 2", 2, lines(Day2::part2)),
         new AdventGui.Solution("Day 3, part 1", 3, lines(Day3::part1)),
         new AdventGui.Solution("Day 3, part 2", 3, lines(Day3::part2)),
         new AdventGui.Solution("Day 4, part 1", 4, lines(Day4::part1)),
